@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { type AnswerMode, type Profile, exportProfile, localDateKey } from '../storage/profiles';
+import { type AnswerMode, type Profile, type Theme, exportProfile, localDateKey } from '../storage/profiles';
 
 interface Props {
   profile: Profile;
@@ -50,6 +50,12 @@ export function Settings({ profile, onChange, onDelete, onBack }: Props) {
     },
   ];
 
+  const themes: { theme: Theme; label: string }[] = [
+    { theme: 'system', label: 'Auto' },
+    { theme: 'light', label: 'Light' },
+    { theme: 'dark', label: 'Dark' },
+  ];
+
   return (
     <div className="screen settings">
       <div className="topbar">
@@ -95,6 +101,19 @@ export function Settings({ profile, onChange, onDelete, onBack }: Props) {
             <span className="muted small">Hearing each note links sight and sound.</span>
           </span>
         </label>
+      </section>
+
+      <section className="card">
+        <h3>Appearance</h3>
+        <div className="segmented" role="radiogroup" aria-label="Appearance">
+          {themes.map((t) => (
+            <label key={t.theme} className={(profile.settings.theme ?? 'system') === t.theme ? 'on' : undefined}>
+              <input type="radio" name="theme" checked={(profile.settings.theme ?? 'system') === t.theme} onChange={() => set({ theme: t.theme })} />
+              {t.label}
+            </label>
+          ))}
+        </div>
+        <p className="muted small">Auto follows your phone's light or dark setting. Each profile keeps its own choice.</p>
       </section>
 
       <section className="card">

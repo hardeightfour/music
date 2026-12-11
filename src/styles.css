@@ -22,8 +22,23 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Dark: chosen in Settings, or following the device unless Light was chosen. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #14171f;
+  --surface: #1e2230;
+  --ink: #e9e6df;
+  --muted: #9aa1ad;
+  --line: #3a4050;
+  --accent: #6d9bf1;
+  --accent-ink: #0d1220;
+  --tier-new: #4a5161;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --bg: #14171f;
     --surface: #1e2230;
     --ink: #e9e6df;
@@ -789,8 +804,12 @@ ul.small {
   border-radius: 99px;
   background: linear-gradient(to right, hsl(0 72% 60%), hsl(40 72% 60%), hsl(80 72% 60%), hsl(125 72% 60%));
 }
+[data-theme='dark'] .heat-cell {
+  --heat-bg: hsl(var(--h) 55% 45%);
+  color: #fff;
+}
 @media (prefers-color-scheme: dark) {
-  .heat-cell {
+  :root:not([data-theme='light']) .heat-cell {
     --heat-bg: hsl(var(--h) 55% 45%);
     color: #fff;
   }
@@ -1106,4 +1125,33 @@ ul.small {
   .piano-strip {
     transition: none !important;
   }
+}
+
+/* Segmented choice (Appearance) */
+.segmented {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 3px;
+  background: var(--bg);
+}
+.segmented label {
+  flex: 1;
+  text-align: center;
+  padding: 10px 6px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.segmented label.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }

@@ -4,9 +4,13 @@ import { type ItemState, reviveCard } from '../learning/progress';
 
 export type AnswerMode = 'letters' | 'piano';
 
+export type Theme = 'system' | 'light' | 'dark';
+
 export interface Settings {
   answerMode: AnswerMode;
   sound: boolean;
+  /** Light, dark, or follow the device (missing = follow the device). */
+  theme?: Theme;
   /** Letter names on the piano keys (missing on older profiles = on). */
   keyLabels?: boolean;
 }

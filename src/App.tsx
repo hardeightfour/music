@@ -7,6 +7,7 @@ import { ProfilePicker } from './screens/ProfilePicker';
 import { Session } from './screens/Session';
 import { Settings } from './screens/Settings';
 import { type Profile, loadData, requestPersistentStorage, saveData } from './storage/profiles';
+import { applyTheme } from './theme';
 
 type Screen = 'profiles' | 'home' | 'session' | 'sprint' | 'progress' | 'badges' | 'settings';
 
@@ -19,6 +20,11 @@ export function App() {
   const profile = data.profiles.find((p) => p.id === data.activeProfileId);
 
   useEffect(() => saveData(data), [data]);
+  // Each profile keeps its own light/dark choice.
+  const theme = profile?.settings.theme;
+  useEffect(() => {
+    if (profile) applyTheme(theme);
+  }, [profile, theme]);
   useEffect(() => {
     const unlock = () => unlockAudio();
     window.addEventListener('pointerdown', unlock, { once: true });
