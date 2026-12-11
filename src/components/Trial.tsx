@@ -5,6 +5,7 @@ import { middleCRelation, pitchName } from '../music/notes';
 import type { Settings } from '../storage/profiles';
 import { type Answer, AnswerPad, type KeyState, expectedAnswer } from './AnswerPad';
 import { Staff } from './Staff';
+import { WIDE_SCREEN, useMediaQuery } from '../hooks/useMediaQuery';
 
 interface Props {
   item: NoteItem;
@@ -35,7 +36,10 @@ export function Trial({ item, settings, onResult, fast }: Props) {
   }, []);
 
   const piano = settings.answerMode === 'piano';
-  const answer = expectedAnswer(settings.answerMode, item.pitch);
+  // Full keyboard (octave counts) when there's room; one big octave otherwise.
+  const wide = useMediaQuery(WIDE_SCREEN);
+  const exactKey = piano && wide;
+  const answer = expectedAnswer(settings.answerMode, item.pitch, wide);
 
   const onAnswer = useCallback(
     (letter: Answer) => {
@@ -79,7 +83,7 @@ export function Trial({ item, settings, onResult, fast }: Props) {
       <div className="feedback" aria-live="polite">
         {phase === 'wrong' && (
           <>
-            {piano && picked?.[0] === item.pitch.letter && picked.length === 2 && <div className="feedback-sub">Right letter, wrong octave.</div>}
+            {exactKey && picked?.[0] === item.pitch.letter && picked.length === 2 && <div className="feedback-sub">Right letter, wrong octave.</div>}
             <strong>
               It's {piano ? `${pitchName(item.pitch)}, ${middleCRelation(item.pitch)}` : answer}.
             </strong>{' '}
@@ -88,7 +92,9 @@ export function Trial({ item, settings, onResult, fast }: Props) {
           </>
         )}
       </div>
-      {piano && phase === 'answer' && <div className="rotate-tip">Tip: turn your phone sideways for bigger keys.</div>}
+      {piano && !wide && phase === 'answer' && (
+        <div className="rotate-tip">Upright, any octave counts. Turn sideways to play the exact key.</div>
+      )}
       <AnswerPad
         mode={settings.answerMode}
         clef={item.clef}
@@ -96,6 +102,7 @@ export function Trial({ item, settings, onResult, fast }: Props) {
         keyStates={keyStates}
         disabled={phase === 'correct'}
         keyLabels={settings.keyLabels !== false}
+        fullKeyboard={wide}
       />
     </div>
   );

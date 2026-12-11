@@ -14,7 +14,7 @@ A little-and-often app for reading **treble and bass clef** fast, built on how m
 | **Errorful learning** | A wrong answer shows the right key and the landmark route, and you tap the right answer to continue. The note comes back a few trials later. |
 | **Mastery-gated pacing** | New notes only arrive once current ones settle, and only in the first session of the day. Extra sessions consolidate. |
 | **Fluency building** | A 60-second sprint at the end of each session, weighted towards your slowest notes. |
-| **Dual coding** | You hear each note as you name it. In piano mode you tap the exact key, in the right octave, on the real stretch of keyboard for that clef (treble C4–C6, bass C2–C4, meeting at middle C). Works best with the phone sideways. |
+| **Dual coding** | You hear each note as you name it. In piano mode on a wide screen (phone sideways, tablet, laptop) you tap the exact key, in the right octave, on the real stretch of keyboard for that clef (treble C4–C6, bass C2–C4, meeting at middle C). On a phone held upright you get one big octave and the letter is enough. |
 
 ### Seeing progress
 

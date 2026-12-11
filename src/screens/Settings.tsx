@@ -46,7 +46,7 @@ export function Settings({ profile, onChange, onDelete, onBack }: Props) {
     {
       mode: 'piano',
       label: 'Piano keys',
-      note: 'Tap the exact key, in the right octave (treble C4–C6, bass C2–C4). Best with the phone sideways.',
+      note: 'With the phone sideways (or on a tablet or laptop) you tap the exact key on two octaves, so the octave counts too (treble C4–C6, bass C2–C4). Upright, you get one big octave and just pick the letter.',
     },
   ];
 

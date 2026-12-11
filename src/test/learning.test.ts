@@ -66,6 +66,8 @@ describe('piano mode', () => {
     const f3 = parsePitch('F3');
     expect(expectedAnswer('piano', f3)).toBe('F3');
     expect(expectedAnswer('letters', f3)).toBe('F');
+    // One-octave keyboard on a narrow screen: the letter is enough.
+    expect(expectedAnswer('piano', f3, false)).toBe('F');
   });
 
   it('describes notes relative to middle C', () => {

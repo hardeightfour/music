@@ -373,15 +373,16 @@ p {
   bottom: 20px;
 }
 .rotate-tip {
-  display: none;
   text-align: center;
   font-size: 0.8rem;
   color: var(--muted);
 }
-@media (orientation: portrait) {
-  .rotate-tip {
-    display: block;
-  }
+.piano.single-octave {
+  height: min(34vh, 230px);
+}
+.piano.single-octave .white-key {
+  font-size: 1.05rem;
+  padding-bottom: 12px;
 }
 
 .letter-key.correct,
