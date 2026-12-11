@@ -24,7 +24,11 @@ export function Settings({ profile, onChange, onDelete, onBack }: Props) {
 
   const modes: { mode: AnswerMode; label: string; note: string }[] = [
     { mode: 'letters', label: 'Letter buttons', note: 'C D E F G A B. On a laptop you can type the letter.' },
-    { mode: 'piano', label: 'Piano keys', note: 'Tap the key on a keyboard. Builds staff-to-keyboard links.' },
+    {
+      mode: 'piano',
+      label: 'Piano keys',
+      note: 'Tap the exact key, in the right octave (treble C4–C6, bass C2–C4). Best with the phone sideways.',
+    },
   ];
 
   return (
@@ -49,6 +53,19 @@ export function Settings({ profile, onChange, onDelete, onBack }: Props) {
           </label>
         ))}
       </section>
+
+      {profile.settings.answerMode === 'piano' && (
+        <section className="card">
+          <label className="option">
+            <input type="checkbox" checked={profile.settings.keyLabels !== false} onChange={(e) => set({ keyLabels: e.target.checked })} />
+            <span>
+              <b>Letter names on the keys</b>
+              <br />
+              <span className="muted small">Turn off once you know the keyboard. The Cs stay labelled, and middle C keeps its dot.</span>
+            </span>
+          </label>
+        </section>
+      )}
 
       <section className="card">
         <label className="option">

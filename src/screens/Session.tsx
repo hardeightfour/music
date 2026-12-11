@@ -123,14 +123,20 @@ function Summary({
   const tomorrow = startOfDay(now, 1);
   const dueTomorrow = Object.values(after.items).filter((s) => isDue(s, tomorrow)).length;
   const newIds = learn?.newItems ?? [];
-  const acc = learn && learn.trials ? Math.round((learn.correct / learn.trials) * 100) : undefined;
+  // Accuracy covers the whole session: practice and sprint together.
+  const trials = (learn?.trials ?? 0) + (sprint?.trials ?? 0);
+  const correct = (learn?.correct ?? 0) + (sprint?.correct ?? 0);
+  const mistakes = trials - correct;
+  const acc = trials ? Math.floor((correct / trials) * 100) : undefined;
   const newBest = sprint?.sprintScore !== undefined && sprint.sprintScore > before.sprintBest;
 
   return (
     <div className="screen summary">
       <h2>Nice work</h2>
       <div className="stats">
-        {acc !== undefined && <Stat label="Accuracy" value={`${acc}%`} />}
+        {acc !== undefined && (
+          <Stat label={mistakes ? `Accuracy · ${mistakes} slip${mistakes > 1 ? 's' : ''}` : 'Accuracy · no slips'} value={`${acc}%`} />
+        )}
         {learn?.medianRt !== undefined && <Stat label="Typical speed" value={`${(learn.medianRt / 1000).toFixed(1)}s`} />}
         {sprint?.sprintScore !== undefined && <Stat label={newBest ? 'Sprint: new best!' : 'Sprint'} value={String(sprint.sprintScore)} />}
         <Stat label="Day streak" value={String(streak(after, now))} />

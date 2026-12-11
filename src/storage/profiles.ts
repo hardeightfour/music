@@ -7,6 +7,8 @@ export type AnswerMode = 'letters' | 'piano';
 export interface Settings {
   answerMode: AnswerMode;
   sound: boolean;
+  /** Letter names on the piano keys (missing on older profiles = on). */
+  keyLabels?: boolean;
 }
 
 export interface SessionRecord {
@@ -77,7 +79,7 @@ export function createProfile(name: string, colour: string): Profile {
     name: name.trim(),
     colour,
     createdAt: new Date().toISOString(),
-    settings: { answerMode: 'letters', sound: true },
+    settings: { answerMode: 'letters', sound: true, keyLabels: true },
     items: {},
     history: [],
     sprintBest: 0,

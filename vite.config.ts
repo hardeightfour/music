@@ -18,7 +18,7 @@ export default defineConfig({
         theme_color: '#1d2433',
         background_color: '#f6f4ef',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

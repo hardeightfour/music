@@ -243,6 +243,17 @@ p {
 /* Trial */
 .session {
   gap: 10px;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.trial .staff-trial {
+  flex: 1 1 0;
+  min-height: 70px;
+}
+.intro {
+  overflow-y: auto;
+  min-height: 0;
 }
 .trial,
 .intro {
@@ -293,34 +304,84 @@ p {
   margin-top: auto;
   position: relative;
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  height: min(36vh, 220px);
+  height: min(30vh, 200px);
   user-select: none;
+  touch-action: manipulation;
 }
 .white-key {
   font: inherit;
+  position: relative;
   background: #fbfaf7;
   color: #1d2433;
   border: 1px solid #b8b3a7;
-  border-radius: 0 0 10px 10px;
+  border-left-width: 0;
+  border-radius: 0 0 6px 6px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: 10px;
-  font-weight: 700;
-  font-size: 1.1rem;
+  padding: 0 0 8px;
+  font-weight: 600;
+  font-size: 0.72rem;
+  min-width: 0;
   touch-action: manipulation;
   cursor: pointer;
+}
+.white-key:first-child {
+  border-left-width: 1px;
+}
+.white-key .c-label {
+  font-weight: 800;
+  font-size: 0.66rem;
+}
+.middle-c-dot {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 .black-key {
   position: absolute;
   top: 0;
-  width: 9%;
-  height: 52%;
+  height: 58%;
   transform: translateX(-50%);
   background: #1d2433;
-  border-radius: 0 0 6px 6px;
+  border: none;
+  border-radius: 0 0 4px 4px;
+  padding: 0;
+  z-index: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.black-key.wrong {
+  background: var(--wrong);
+}
+.piano-mini {
+  height: 90px;
+  flex: none;
+  margin: 0 0 6px;
   pointer-events: none;
+}
+.piano-mini .white-key {
+  font-size: 0.68rem;
+  padding-bottom: 4px;
+}
+.piano-mini .middle-c-dot {
+  bottom: 20px;
+}
+.rotate-tip {
+  display: none;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+@media (orientation: portrait) {
+  .rotate-tip {
+    display: block;
+  }
 }
 
 .letter-key.correct,
@@ -374,6 +435,20 @@ p {
 }
 .intro-hint {
   font-size: 1.05rem;
+}
+.intro-col {
+  display: contents;
+}
+.o-badge { order: 1; }
+.o-title { order: 2; }
+.o-staff { order: 3; }
+.o-hint { order: 4; }
+.o-keys { order: 5; }
+.o-piano { order: 6; }
+.o-buttons { order: 7; }
+.intro .staff-trial {
+  flex: 1 1 0;
+  min-height: 90px;
 }
 
 /* Profiles */
@@ -609,4 +684,108 @@ ul.small {
   padding-left: 18px;
   margin: 0 0 8px;
   line-height: 1.5;
+}
+
+/* Landscape phone: staff on top, a wide keyboard along the bottom. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .screen {
+    max-width: none;
+    padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+    gap: 6px;
+  }
+  .trial {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 6px 20px;
+    min-height: 0;
+  }
+  .trial .clef-name,
+  .trial .rotate-tip {
+    display: none;
+  }
+  .trial .staff-trial {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+  }
+  .trial .feedback {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    text-align: left;
+    min-height: 0;
+    font-size: 0.92rem;
+    line-height: 1.35;
+  }
+  .trial .piano,
+  .trial .letters {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .piano {
+    height: 46dvh;
+  }
+  .white-key {
+    font-size: 0.85rem;
+  }
+  .letters {
+    max-width: 640px;
+    width: 100%;
+    margin: auto auto 0;
+  }
+  .letter-key {
+    aspect-ratio: auto;
+    height: 26dvh;
+  }
+  .intro {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 20px;
+    text-align: left;
+  }
+  .intro-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 6px;
+  }
+  .intro .staff-trial {
+    flex: 1 1 0;
+    max-height: none;
+    min-height: 0;
+  }
+  .intro-words .intro-badge {
+    align-self: flex-start;
+  }
+  .intro h2 {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  .intro-words p {
+    margin: 0.1em 0;
+  }
+  .intro-words .row {
+    justify-content: flex-start;
+    margin-top: 6px;
+  }
+  .piano-mini {
+    height: 34dvh;
+    margin: 0;
+  }
+  .screen.center,
+  .summary,
+  .home,
+  .profiles,
+  .settings,
+  .progress-screen {
+    max-width: 720px;
+    margin: 0 auto;
+  }
 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Rating } from 'ts-fsrs';
-import { INTRO_ORDER, ITEMS, ITEMS_BY_ID, LANDMARKS, hintFor, itemId } from '../music/items';
-import { describePosition, frequency, ledgerLines, parsePitch, staffPosition } from '../music/notes';
+import { INTRO_ORDER, ITEMS, ITEMS_BY_ID, LANDMARKS, hintFor, itemId, keyboardRange } from '../music/items';
+import { expectedAnswer } from '../components/AnswerPad';
+import { describePosition, diatonicIndex, frequency, ledgerLines, middleCRelation, parsePitch, pitchName, staffPosition } from '../music/notes';
 import { gradeFor, introGrade, isDue, newItemState, recordAttempt, review, startOfDay, tierOf } from '../learning/progress';
 import { SessionRunner, planSession } from '../learning/session';
 import { createProfile, streak, addHistory, exportProfile, parseImportedProfile, type Profile } from '../storage/profiles';
@@ -47,6 +48,33 @@ describe('staff geometry', () => {
   it('tunes A4 to 440Hz and middle C correctly', () => {
     expect(frequency(parsePitch('A4'))).toBeCloseTo(440);
     expect(frequency(parsePitch('C4'))).toBeCloseTo(261.63, 1);
+  });
+});
+
+describe('piano mode', () => {
+  it('shows each clef its real stretch of keyboard, meeting at middle C', () => {
+    expect(keyboardRange('treble').map(pitchName)).toEqual(['C4', 'C6']);
+    expect(keyboardRange('bass').map(pitchName)).toEqual(['C2', 'C4']);
+    for (const item of ITEMS) {
+      const [lo, hi] = keyboardRange(item.clef).map(diatonicIndex);
+      expect(diatonicIndex(item.pitch)).toBeGreaterThanOrEqual(lo);
+      expect(diatonicIndex(item.pitch)).toBeLessThanOrEqual(hi);
+    }
+  });
+
+  it('needs the octave on the piano but only the letter on the buttons', () => {
+    const f3 = parsePitch('F3');
+    expect(expectedAnswer('piano', f3)).toBe('F3');
+    expect(expectedAnswer('letters', f3)).toBe('F');
+  });
+
+  it('describes notes relative to middle C', () => {
+    expect(middleCRelation(parsePitch('C4'))).toBe('middle C');
+    expect(middleCRelation(parsePitch('F3'))).toBe('the F below middle C');
+    expect(middleCRelation(parsePitch('F2'))).toBe('the 2nd F below middle C');
+    expect(middleCRelation(parsePitch('C5'))).toBe('the C above middle C');
+    expect(middleCRelation(parsePitch('G5'))).toBe('the 2nd G above middle C');
+    expect(middleCRelation(parsePitch('C3'))).toBe('the C below middle C');
   });
 });
 

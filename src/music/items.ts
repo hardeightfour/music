@@ -60,6 +60,18 @@ function buildItems(): NoteItem[] {
 }
 
 export const ITEMS: NoteItem[] = buildItems();
+
+/**
+ * The stretch of keyboard shown for a clef in piano mode: from the C at or
+ * below the lowest note to the C at or above the highest. Treble gets C4–C6,
+ * bass C2–C4, so middle C is where the two keyboards meet, as on the grand staff.
+ */
+export function keyboardRange(clef: Clef): [Pitch, Pitch] {
+  const [lo, hi] = RANGES[clef].map((n) => diatonicIndex(parsePitch(n)));
+  const low = Math.floor(lo / 7) * 7;
+  const high = Math.ceil(hi / 7) * 7;
+  return [fromDiatonic(low), fromDiatonic(high)];
+}
 export const ITEMS_BY_ID: Record<string, NoteItem> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 
 export function landmarkFor(item: NoteItem): Landmark | undefined {

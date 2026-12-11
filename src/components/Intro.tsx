@@ -1,7 +1,8 @@
 import { playPitch } from '../audio/piano';
 import { type NoteItem, hintFor, landmarkFor, nearestLandmark } from '../music/items';
-import { staffPosition } from '../music/notes';
+import { middleCRelation, pitchName, staffPosition } from '../music/notes';
 import type { Settings } from '../storage/profiles';
+import { Piano } from './AnswerPad';
 import { Staff } from './Staff';
 
 interface Props {
@@ -22,24 +23,38 @@ export function Intro({ item, settings, onContinue }: Props) {
       ];
   const play = () => playPitch(item.pitch);
 
+  // Two columns in landscape (visuals left, words right). In portrait the
+  // columns dissolve (display: contents) and CSS order stacks everything.
   return (
     <div className="intro">
-      <div className="intro-badge">{lm ? 'New landmark' : 'New note'}</div>
-      <h2>
-        {item.pitch.letter} <span className="muted">in the {item.clef} clef</span>
-      </h2>
-      <Staff clef={item.clef} notes={notes} noteSpacing={44} className="staff staff-trial" />
-      <p className="intro-hint">{hintFor(item)}</p>
-      {!lm && <p className="muted small">Grey: {landmark.name}, the landmark this note is read from.</p>}
-      <div className="row">
-        {settings.sound && (
-          <button className="btn secondary" onClick={play}>
-            ▶ Hear it
-          </button>
+      <div className="intro-col intro-visual">
+        <Staff clef={item.clef} notes={notes} noteSpacing={44} className="staff staff-trial o-staff" />
+        {settings.answerMode === 'piano' && (
+          <Piano clef={item.clef} keyStates={{ [pitchName(item.pitch)]: 'reveal' }} labels={settings.keyLabels !== false} className="piano-mini o-piano" />
         )}
-        <button className="btn primary" onClick={onContinue} autoFocus>
-          Got it, test me
-        </button>
+      </div>
+      <div className="intro-col intro-words">
+        <div className="intro-badge o-badge">{lm ? 'New landmark' : 'New note'}</div>
+        <h2 className="o-title">
+          {item.pitch.letter} <span className="muted">in the {item.clef} clef</span>
+        </h2>
+        <p className="intro-hint o-hint">{hintFor(item)}</p>
+        {!lm && <p className="muted small o-hint">Grey: {landmark.name}, the landmark this note is read from.</p>}
+        {settings.answerMode === 'piano' && (
+          <p className="small o-keys">
+            On the keyboard: {pitchName(item.pitch)}, {middleCRelation(item.pitch)}.
+          </p>
+        )}
+        <div className="row o-buttons">
+          {settings.sound && (
+            <button className="btn secondary" onClick={play}>
+              ▶ Hear it
+            </button>
+          )}
+          <button className="btn primary" onClick={onContinue} autoFocus>
+            Got it, test me
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -81,3 +81,13 @@ export function describePosition(position: number): string {
   if (onLine) return `on ${lines === '1 ledger line' ? 'a ledger line' : `the ${ORDINALS[ledgers - 1]} ledger line`} ${below ? 'below' : 'above'}`;
   return `${below ? 'below' : 'above'} ${lines}`;
 }
+
+const ORDINAL_WORDS = ['', '', '2nd ', '3rd ', '4th '];
+
+/** Where a note sits relative to middle C, e.g. "the F below middle C" or "the 2nd G above middle C". */
+export function middleCRelation(p: Pitch): string {
+  const diff = diatonicIndex(p) - diatonicIndex({ letter: 'C', octave: 4 });
+  if (diff === 0) return 'middle C';
+  const k = Math.ceil(Math.abs(diff) / 7);
+  return `the ${ORDINAL_WORDS[k] ?? `${k}th `}${p.letter} ${diff > 0 ? 'above' : 'below'} middle C`;
+}

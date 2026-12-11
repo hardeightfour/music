@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { playPitch } from '../audio/piano';
 import { type NoteItem, hintFor } from '../music/items';
-import type { Letter } from '../music/notes';
+import { middleCRelation, pitchName } from '../music/notes';
 import type { Settings } from '../storage/profiles';
-import { AnswerPad, type KeyState } from './AnswerPad';
+import { type Answer, AnswerPad, type KeyState, expectedAnswer } from './AnswerPad';
 import { Staff } from './Staff';
 
 interface Props {
@@ -22,7 +22,7 @@ interface Props {
  */
 export function Trial({ item, settings, onResult, fast }: Props) {
   const [phase, setPhase] = useState<'answer' | 'correct' | 'wrong'>('answer');
-  const [picked, setPicked] = useState<Letter>();
+  const [picked, setPicked] = useState<Answer>();
   const shownAt = useRef(0);
   const firstRt = useRef(0);
 
@@ -34,10 +34,11 @@ export function Trial({ item, settings, onResult, fast }: Props) {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const answer = item.pitch.letter;
+  const piano = settings.answerMode === 'piano';
+  const answer = expectedAnswer(settings.answerMode, item.pitch);
 
   const onAnswer = useCallback(
-    (letter: Letter) => {
+    (letter: Answer) => {
       if (phase === 'answer') {
         const rt = performance.now() - (shownAt.current || performance.now());
         firstRt.current = rt;
@@ -58,7 +59,7 @@ export function Trial({ item, settings, onResult, fast }: Props) {
     [phase, answer, item.pitch, settings.sound, onResult, fast],
   );
 
-  const keyStates: Partial<Record<Letter, KeyState>> = {};
+  const keyStates: Record<Answer, KeyState> = {};
   if (phase === 'correct') keyStates[answer] = 'correct';
   if (phase === 'wrong') {
     if (picked) keyStates[picked] = 'wrong';
@@ -66,7 +67,7 @@ export function Trial({ item, settings, onResult, fast }: Props) {
   }
 
   return (
-    <div className={`trial phase-${phase}`}>
+    <div className={`trial phase-${phase} mode-${settings.answerMode}`}>
       <div className="clef-name">{item.clef === 'treble' ? 'Treble clef' : 'Bass clef'}</div>
       <Staff
         clef={item.clef}
@@ -78,12 +79,24 @@ export function Trial({ item, settings, onResult, fast }: Props) {
       <div className="feedback" aria-live="polite">
         {phase === 'wrong' && (
           <>
-            <strong>It's {answer}.</strong> {hintFor(item)}
-            <div className="feedback-sub">Tap {answer} to carry on.</div>
+            {piano && picked?.[0] === item.pitch.letter && picked.length === 2 && <div className="feedback-sub">Right letter, wrong octave.</div>}
+            <strong>
+              It's {piano ? `${pitchName(item.pitch)}, ${middleCRelation(item.pitch)}` : answer}.
+            </strong>{' '}
+            {hintFor(item)}
+            <div className="feedback-sub">Tap the {piano ? 'highlighted key' : answer} to carry on.</div>
           </>
         )}
       </div>
-      <AnswerPad mode={settings.answerMode} onAnswer={onAnswer} keyStates={keyStates} disabled={phase === 'correct'} />
+      {piano && phase === 'answer' && <div className="rotate-tip">Tip: turn your phone sideways for bigger keys.</div>}
+      <AnswerPad
+        mode={settings.answerMode}
+        clef={item.clef}
+        onAnswer={onAnswer}
+        keyStates={keyStates}
+        disabled={phase === 'correct'}
+        keyLabels={settings.keyLabels !== false}
+      />
     </div>
   );
 }
