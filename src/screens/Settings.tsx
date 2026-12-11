@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { rotationStatus } from '../orientation';
 import { type AnswerMode, type Profile, type Theme, exportProfile, localDateKey } from '../storage/profiles';
 
 interface Props {
@@ -132,6 +133,7 @@ export function Settings({ profile, onChange, onDelete, onBack }: Props) {
         <p className="small">
           Version <b>{__APP_VERSION__}</b> · build {__APP_COMMIT__} · {built}
         </p>
+        <p className="muted small">Screen: {rotationStatus()}</p>
         <button className="btn secondary" onClick={checkForUpdate}>
           Check for updates
         </button>
