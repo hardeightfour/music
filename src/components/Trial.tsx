@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { playPitch } from '../audio/piano';
 import { type NoteItem, hintFor } from '../music/items';
-import { middleCRelation, pitchName } from '../music/notes';
+import { type Pitch, middleCRelation, pitchName } from '../music/notes';
 import type { Settings } from '../storage/profiles';
 import { type Answer, AnswerPad, type KeyState, expectedAnswer } from './AnswerPad';
 import { Staff } from './Staff';
@@ -10,6 +10,8 @@ import { WIDE_SCREEN, useMediaQuery } from '../hooks/useMediaQuery';
 interface Props {
   item: NoteItem;
   settings: Settings;
+  /** Piano keyboard range, kept the same for a whole session. */
+  keyboard?: [Pitch, Pitch];
   /** Called once the trial is over (after any correction). */
   onResult: (correct: boolean, rtMs: number) => void;
   /** Sprint mode keeps the correct-answer flash shorter. */
@@ -21,7 +23,7 @@ interface Props {
  * A wrong answer shows the right key and a landmark hint, and you tap the
  * right answer to continue: the correction is produced, not just read.
  */
-export function Trial({ item, settings, onResult, fast }: Props) {
+export function Trial({ item, settings, keyboard, onResult, fast }: Props) {
   const [phase, setPhase] = useState<'answer' | 'correct' | 'wrong'>('answer');
   const [picked, setPicked] = useState<Answer>();
   const shownAt = useRef(0);
@@ -97,7 +99,7 @@ export function Trial({ item, settings, onResult, fast }: Props) {
       )}
       <AnswerPad
         mode={settings.answerMode}
-        clef={item.clef}
+        range={keyboard}
         onAnswer={onAnswer}
         keyStates={keyStates}
         disabled={phase === 'correct'}

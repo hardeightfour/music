@@ -52,11 +52,15 @@ describe('staff geometry', () => {
 });
 
 describe('piano mode', () => {
-  it('shows each clef its real stretch of keyboard, meeting at middle C', () => {
-    expect(keyboardRange('treble').map(pitchName)).toEqual(['C4', 'C6']);
-    expect(keyboardRange('bass').map(pitchName)).toEqual(['C2', 'C4']);
+  it('centres the keyboard on middle C, widening evenly when a note needs it', () => {
+    expect(keyboardRange().map(pitchName)).toEqual(['C3', 'C5']);
+    expect(keyboardRange([parsePitch('G4'), parsePitch('F3')]).map(pitchName)).toEqual(['C3', 'C5']);
+    expect(keyboardRange([parsePitch('E5')]).map(pitchName)).toEqual(['A2', 'E5']);
+    expect(keyboardRange([parsePitch('G2')]).map(pitchName)).toEqual(['G2', 'F5']);
+    const all = keyboardRange(ITEMS.map((i) => i.pitch));
+    expect(all.map(pitchName)).toEqual(['E2', 'A5']);
     for (const item of ITEMS) {
-      const [lo, hi] = keyboardRange(item.clef).map(diatonicIndex);
+      const [lo, hi] = all.map(diatonicIndex);
       expect(diatonicIndex(item.pitch)).toBeGreaterThanOrEqual(lo);
       expect(diatonicIndex(item.pitch)).toBeLessThanOrEqual(hi);
     }

@@ -6,7 +6,7 @@ import { type Tier, TIERS, TIER_LABEL, isDue, startOfDay, tierOf } from '../lear
 import { BADGES_BY_ID, awardBadges } from '../learning/badges';
 import { overallScore, rankFor } from '../learning/proficiency';
 import { SessionRunner, SPRINT_MIN_ITEMS, introducedIds, planSession } from '../learning/session';
-import { ITEMS_BY_ID } from '../music/items';
+import { ITEMS_BY_ID, keyboardFor } from '../music/items';
 import { type Profile, type SessionRecord, addHistory, streak } from '../storage/profiles';
 import { Sprint, type SprintResult } from './Sprint';
 
@@ -24,6 +24,8 @@ type Stage = 'learn' | 'sprint' | 'summary';
 export function Session({ profile: startProfile, onSave, onExit, sprintOnly }: Props) {
   // Created once: later saves must not rebuild the session mid-way.
   const [runner] = useState(() => new SessionRunner(startProfile, planSession(startProfile, new Date()), new Date()));
+  // Same keyboard all session: wide enough for every note in it, middle C central.
+  const [keyboard] = useState(() => keyboardFor(introducedIds(runner.profile)));
   const [, rerender] = useState(0);
   const [stage, setStage] = useState<Stage>(sprintOnly || !runner.steps.length ? 'sprint' : 'learn');
   const [learnRecord, setLearnRecord] = useState<SessionRecord>();
@@ -92,12 +94,13 @@ export function Session({ profile: startProfile, onSave, onExit, sprintOnly }: P
         </div>
       </div>
       {step.kind === 'intro' ? (
-        <Intro key={`i${runner.index}`} item={item} settings={startProfile.settings} onContinue={advance} />
+        <Intro key={`i${runner.index}`} item={item} settings={startProfile.settings} keyboard={keyboard} onContinue={advance} />
       ) : (
         <Trial
           key={`t${runner.index}`}
           item={item}
           settings={startProfile.settings}
+          keyboard={keyboard}
           onResult={(correct, rt) => {
             runner.answer(correct, rt);
             advance();

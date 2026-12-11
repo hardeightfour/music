@@ -1090,3 +1090,9 @@ ul.small {
     margin: 0 auto;
   }
 }
+.piano.single-octave .middle-c-dot {
+  bottom: 46px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+}

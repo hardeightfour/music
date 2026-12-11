@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { keyboardRange } from '../music/items';
-import { type Clef, LETTERS, type Letter, diatonicIndex, fromDiatonic, pitchName } from '../music/notes';
+import { MIDDLE_C, keyboardRange } from '../music/items';
+import { LETTERS, type Letter, type Pitch, diatonicIndex, fromDiatonic, pitchName } from '../music/notes';
 import type { AnswerMode } from '../storage/profiles';
 
 export type KeyState = 'correct' | 'wrong' | 'reveal' | undefined;
@@ -17,7 +17,8 @@ export function expectedAnswer(mode: AnswerMode, pitch: { letter: Letter; octave
 
 interface Props {
   mode: AnswerMode;
-  clef: Clef;
+  /** Piano keyboard range (lowest and highest white key). */
+  range?: [Pitch, Pitch];
   onAnswer: (answer: Answer) => void;
   keyStates?: Record<Answer, KeyState>;
   disabled?: boolean;
@@ -26,7 +27,7 @@ interface Props {
   fullKeyboard?: boolean;
 }
 
-export function AnswerPad({ mode, clef, onAnswer, keyStates = {}, disabled, keyLabels = true, fullKeyboard = true }: Props) {
+export function AnswerPad({ mode, range, onAnswer, keyStates = {}, disabled, keyLabels = true, fullKeyboard = true }: Props) {
   // Laptop: type the letter (letter mode only, since a letter can't say which octave).
   useEffect(() => {
     if (mode !== 'letters') return;
@@ -44,7 +45,7 @@ export function AnswerPad({ mode, clef, onAnswer, keyStates = {}, disabled, keyL
 
   if (mode === 'piano') {
     return (
-      <Piano clef={clef} onKey={disabled ? undefined : onAnswer} keyStates={keyStates} labels={keyLabels} singleOctave={!fullKeyboard} />
+      <Piano range={range} onKey={disabled ? undefined : onAnswer} keyStates={keyStates} labels={keyLabels} singleOctave={!fullKeyboard} />
     );
   }
 
@@ -72,26 +73,25 @@ export function AnswerPad({ mode, clef, onAnswer, keyStates = {}, disabled, keyL
 const HAS_SHARP: Letter[] = ['C', 'D', 'F', 'G', 'A'];
 
 interface PianoProps {
-  clef: Clef;
+  /** Lowest and highest white key; defaults to C3–C5. */
+  range?: [Pitch, Pitch];
   /** Omit to show the keyboard without accepting taps. */
   onKey?: (key: Answer) => void;
   keyStates?: Record<Answer, KeyState>;
   labels?: boolean;
   className?: string;
-  /** One octave, C to B, keyed by letter only (for narrow screens). */
+  /** One octave, G to F around middle C, keyed by letter only (for narrow screens). */
   singleOctave?: boolean;
 }
 
 /**
- * The real stretch of keyboard for this clef (treble C4–C6, bass C2–C4), so the
- * octave is part of the answer. Black keys can be tapped too: every note in this
+ * A keyboard with middle C in the middle, as at a real piano, so the octave is
+ * part of the answer. Black keys can be tapped too: every note in this
  * stage is a white key, so tapping one counts as a miss, as it would at a piano.
  */
-export function Piano({ clef, onKey, keyStates = {}, labels = true, className = '', singleOctave }: PianoProps) {
-  const [lo, hi] = keyboardRange(clef).map(diatonicIndex);
-  const whites = singleOctave
-    ? LETTERS.map((letter) => ({ letter, octave: 4 }))
-    : Array.from({ length: hi - lo + 1 }, (_, i) => fromDiatonic(lo + i));
+export function Piano({ range, onKey, keyStates = {}, labels = true, className = '', singleOctave }: PianoProps) {
+  const [lo, hi] = singleOctave ? [MIDDLE_C - 3, MIDDLE_C + 3] : (range ?? keyboardRange()).map(diatonicIndex);
+  const whites = Array.from({ length: hi - lo + 1 }, (_, i) => fromDiatonic(lo + i));
   const n = whites.length;
   // Single octave: keys are named by letter alone, since any octave counts.
   const keyName = (p: { letter: Letter; octave: number }, sharp = '') => (singleOctave ? `${p.letter}${sharp}` : `${p.letter}${sharp}${p.octave}`);
@@ -104,7 +104,7 @@ export function Piano({ clef, onKey, keyStates = {}, labels = true, className = 
     <div className={`piano ${singleOctave ? 'single-octave ' : ''}${className}`} style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }} aria-label="Piano keyboard: tap the key for this note">
       {whites.map((p) => {
         const name = keyName(p);
-        const isMiddleC = !singleOctave && name === 'C4';
+        const isMiddleC = p.letter === 'C' && p.octave === 4;
         const label = p.letter === 'C' ? name : labels ? p.letter : '';
         return (
           <button key={name} className={`white-key ${keyStates[name] ?? ''}`} onPointerDown={press(name)} aria-label={isMiddleC ? 'Middle C' : name} tabIndex={-1}>
@@ -113,7 +113,7 @@ export function Piano({ clef, onKey, keyStates = {}, labels = true, className = 
           </button>
         );
       })}
-      {(singleOctave ? whites : whites.slice(0, -1)).map((p, i) =>
+      {whites.slice(0, -1).map((p, i) =>
         HAS_SHARP.includes(p.letter) ? (
           <button
             key={keyName(p, '#')}

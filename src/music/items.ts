@@ -61,16 +61,21 @@ function buildItems(): NoteItem[] {
 
 export const ITEMS: NoteItem[] = buildItems();
 
+export const MIDDLE_C = diatonicIndex(parsePitch('C4'));
+
 /**
- * The stretch of keyboard shown for a clef in piano mode: from the C at or
- * below the lowest note to the C at or above the highest. Treble gets C4–C6,
- * bass C2–C4, so middle C is where the two keyboards meet, as on the grand staff.
+ * The piano keyboard: centred on middle C, like sitting at a real piano, an
+ * octave each side (C3–C5) and wider, evenly both ways, when a note needs it.
+ * All the notes in this stage fit in E2–A5.
  */
-export function keyboardRange(clef: Clef): [Pitch, Pitch] {
-  const [lo, hi] = RANGES[clef].map((n) => diatonicIndex(parsePitch(n)));
-  const low = Math.floor(lo / 7) * 7;
-  const high = Math.ceil(hi / 7) * 7;
-  return [fromDiatonic(low), fromDiatonic(high)];
+export function keyboardRange(pitches: Pitch[] = []): [Pitch, Pitch] {
+  const reach = Math.max(7, ...pitches.map((p) => Math.abs(diatonicIndex(p) - MIDDLE_C)));
+  return [fromDiatonic(MIDDLE_C - reach), fromDiatonic(MIDDLE_C + reach)];
+}
+
+/** The keyboard for a profile: wide enough for the notes it has met, plus any extra. */
+export function keyboardFor(ids: string[]): [Pitch, Pitch] {
+  return keyboardRange(ids.map((id) => ITEMS_BY_ID[id].pitch));
 }
 export const ITEMS_BY_ID: Record<string, NoteItem> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 

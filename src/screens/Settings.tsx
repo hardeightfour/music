@@ -46,7 +46,7 @@ export function Settings({ profile, onChange, onDelete, onBack }: Props) {
     {
       mode: 'piano',
       label: 'Piano keys',
-      note: 'With the phone sideways (or on a tablet or laptop) you tap the exact key on two octaves, so the octave counts too (treble C4–C6, bass C2–C4). Upright, you get one big octave and just pick the letter.',
+      note: 'With the phone sideways (or on a tablet or laptop) you tap the exact key on a keyboard with middle C in the middle, so the octave counts too. It starts at two octaves and widens as you meet higher and lower notes. Upright, you get one big octave (G to F around middle C) and just pick the letter.',
     },
   ];
 

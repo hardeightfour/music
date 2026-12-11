@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Trial } from '../components/Trial';
-import { pickSprintItem, SPRINT_SECONDS } from '../learning/session';
+import { introducedIds, pickSprintItem, SPRINT_SECONDS } from '../learning/session';
 import { median, recordAttempt } from '../learning/progress';
-import { ITEMS_BY_ID } from '../music/items';
+import { ITEMS_BY_ID, keyboardFor } from '../music/items';
 import type { Profile, SessionRecord } from '../storage/profiles';
 
 export interface SprintResult {
@@ -22,6 +22,7 @@ export function Sprint({ profile, onFinish, onQuit }: Props) {
   const [remaining, setRemaining] = useState(SPRINT_SECONDS);
   const [itemId, setItemId] = useState(() => pickSprintItem(profile, undefined));
   const [count, setCount] = useState(0);
+  const [keyboard] = useState(() => keyboardFor(introducedIds(profile)));
   const state = useRef({ profile, correct: 0, trials: 0, rts: [] as number[], endAt: 0, finished: false });
 
   useEffect(() => {
@@ -102,7 +103,7 @@ export function Sprint({ profile, onFinish, onQuit }: Props) {
           {count}
         </div>
       </div>
-      <Trial key={`${state.current.trials}-${itemId}`} item={ITEMS_BY_ID[itemId]} settings={profile.settings} onResult={onResult} fast />
+      <Trial key={`${state.current.trials}-${itemId}`} item={ITEMS_BY_ID[itemId]} settings={profile.settings} keyboard={keyboard} onResult={onResult} fast />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { playPitch } from '../audio/piano';
 import { type NoteItem, hintFor, landmarkFor, nearestLandmark } from '../music/items';
-import { middleCRelation, pitchName, staffPosition } from '../music/notes';
+import { type Pitch, middleCRelation, pitchName, staffPosition } from '../music/notes';
 import type { Settings } from '../storage/profiles';
 import { Piano } from './AnswerPad';
 import { Staff } from './Staff';
@@ -8,11 +8,12 @@ import { Staff } from './Staff';
 interface Props {
   item: NoteItem;
   settings: Settings;
+  keyboard?: [Pitch, Pitch];
   onContinue: () => void;
 }
 
 /** Introduces a new note, shown next to the landmark it's read from. */
-export function Intro({ item, settings, onContinue }: Props) {
+export function Intro({ item, settings, keyboard, onContinue }: Props) {
   const lm = landmarkFor(item);
   const { landmark } = nearestLandmark(item);
   const notes = lm
@@ -30,7 +31,7 @@ export function Intro({ item, settings, onContinue }: Props) {
       <div className="intro-col intro-visual">
         <Staff clef={item.clef} notes={notes} noteSpacing={44} className="staff staff-trial o-staff" />
         {settings.answerMode === 'piano' && (
-          <Piano clef={item.clef} keyStates={{ [pitchName(item.pitch)]: 'reveal' }} labels={settings.keyLabels !== false} className="piano-mini o-piano" />
+          <Piano range={keyboard} keyStates={{ [pitchName(item.pitch)]: 'reveal' }} labels={settings.keyLabels !== false} className="piano-mini o-piano" />
         )}
       </div>
       <div className="intro-col intro-words">
