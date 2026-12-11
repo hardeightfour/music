@@ -1,0 +1,89 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { playPitch } from '../audio/piano';
+import { type NoteItem, hintFor } from '../music/items';
+import type { Letter } from '../music/notes';
+import type { Settings } from '../storage/profiles';
+import { AnswerPad, type KeyState } from './AnswerPad';
+import { Staff } from './Staff';
+
+interface Props {
+  item: NoteItem;
+  settings: Settings;
+  /** Called once the trial is over (after any correction). */
+  onResult: (correct: boolean, rtMs: number) => void;
+  /** Sprint mode keeps the correct-answer flash shorter. */
+  fast?: boolean;
+}
+
+/**
+ * One retrieval attempt. The clock starts when the note is on screen.
+ * A wrong answer shows the right key and a landmark hint, and you tap the
+ * right answer to continue: the correction is produced, not just read.
+ */
+export function Trial({ item, settings, onResult, fast }: Props) {
+  const [phase, setPhase] = useState<'answer' | 'correct' | 'wrong'>('answer');
+  const [picked, setPicked] = useState<Letter>();
+  const shownAt = useRef(0);
+  const firstRt = useRef(0);
+
+  useEffect(() => {
+    // Start timing on the frame after the note is painted.
+    const raf = requestAnimationFrame(() => {
+      shownAt.current = performance.now();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const answer = item.pitch.letter;
+
+  const onAnswer = useCallback(
+    (letter: Letter) => {
+      if (phase === 'answer') {
+        const rt = performance.now() - (shownAt.current || performance.now());
+        firstRt.current = rt;
+        if (letter === answer) {
+          setPhase('correct');
+          if (settings.sound) playPitch(item.pitch, fast ? 0.7 : 1.2);
+          setTimeout(() => onResult(true, rt), fast ? 150 : 280);
+        } else {
+          setPicked(letter);
+          setPhase('wrong');
+        }
+      } else if (phase === 'wrong' && letter === answer) {
+        if (settings.sound) playPitch(item.pitch);
+        setPhase('correct');
+        setTimeout(() => onResult(false, firstRt.current), 200);
+      }
+    },
+    [phase, answer, item.pitch, settings.sound, onResult, fast],
+  );
+
+  const keyStates: Partial<Record<Letter, KeyState>> = {};
+  if (phase === 'correct') keyStates[answer] = 'correct';
+  if (phase === 'wrong') {
+    if (picked) keyStates[picked] = 'wrong';
+    keyStates[answer] = 'reveal';
+  }
+
+  return (
+    <div className={`trial phase-${phase}`}>
+      <div className="clef-name">{item.clef === 'treble' ? 'Treble clef' : 'Bass clef'}</div>
+      <Staff
+        clef={item.clef}
+        notes={[{ position: item.position, colour: phase === 'wrong' ? 'var(--wrong)' : phase === 'correct' ? 'var(--right)' : undefined }]}
+        noteSpacing={44}
+        className="staff staff-trial"
+        title={`${item.clef} clef with one note`}
+      />
+      <div className="feedback" aria-live="polite">
+        {phase === 'wrong' && (
+          <>
+            <strong>It's {answer}.</strong> {hintFor(item)}
+            <div className="feedback-sub">Tap {answer} to carry on.</div>
+          </>
+        )}
+      </div>
+      <AnswerPad mode={settings.answerMode} onAnswer={onAnswer} keyStates={keyStates} disabled={phase === 'correct'} />
+    </div>
+  );
+}
