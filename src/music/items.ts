@@ -64,19 +64,27 @@ export const ITEMS: NoteItem[] = buildItems();
 export const MIDDLE_C = diatonicIndex(parsePitch('C4'));
 
 /**
- * The piano keyboard: centred on middle C, like sitting at a real piano, an
- * octave each side (C3–C5) and wider, evenly both ways, when a note needs it.
- * All the notes in this stage fit in E2–A5.
+ * Piano keyboard windows. Middle C is where the clefs meet, as on the grand
+ * staff: the treble window starts at C4 and the bass window ends at C4.
+ * Both are the same size, one octave while every note in play fits (C3–C5),
+ * two octaves once one doesn't (every note in this stage fits in C2–C6).
  */
-export function keyboardRange(pitches: Pitch[] = []): [Pitch, Pitch] {
-  const reach = Math.max(7, ...pitches.map((p) => Math.abs(diatonicIndex(p) - MIDDLE_C)));
-  return [fromDiatonic(MIDDLE_C - reach), fromDiatonic(MIDDLE_C + reach)];
+export type KeyboardOctaves = 1 | 2;
+
+export function keyboardOctaves(pitches: Pitch[]): KeyboardOctaves {
+  return pitches.every((p) => Math.abs(diatonicIndex(p) - MIDDLE_C) <= 7) ? 1 : 2;
 }
 
-/** The keyboard for a profile: wide enough for the notes it has met, plus any extra. */
-export function keyboardFor(ids: string[]): [Pitch, Pitch] {
-  return keyboardRange(ids.map((id) => ITEMS_BY_ID[id].pitch));
+/** Octaves needed for a set of notes, by id. */
+export function keyboardOctavesFor(ids: string[]): KeyboardOctaves {
+  return keyboardOctaves(ids.map((id) => ITEMS_BY_ID[id].pitch));
 }
+
+/** Lowest and highest white key (diatonic index) shown for a clef. */
+export function keyboardWindow(clef: Clef, octaves: KeyboardOctaves): [number, number] {
+  return clef === 'treble' ? [MIDDLE_C, MIDDLE_C + 7 * octaves] : [MIDDLE_C - 7 * octaves, MIDDLE_C];
+}
+
 export const ITEMS_BY_ID: Record<string, NoteItem> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 
 export function landmarkFor(item: NoteItem): Landmark | undefined {

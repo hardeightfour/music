@@ -303,10 +303,25 @@ p {
 .piano {
   margin-top: auto;
   position: relative;
-  display: grid;
+  overflow: hidden;
   height: min(30vh, 200px);
   user-select: none;
   touch-action: manipulation;
+}
+.piano::before {
+  /* Left edge of the window, whichever key is first in view. */
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: #b8b3a7;
+  z-index: 2;
+}
+.piano-strip {
+  position: relative;
+  display: grid;
+  height: 100%;
+  will-change: transform;
 }
 .white-key {
   font: inherit;
@@ -325,9 +340,6 @@ p {
   min-width: 0;
   touch-action: manipulation;
   cursor: pointer;
-}
-.white-key:first-child {
-  border-left-width: 1px;
 }
 .white-key .c-label {
   font-weight: 800;
@@ -1090,9 +1102,8 @@ ul.small {
     margin: 0 auto;
   }
 }
-.piano.single-octave .middle-c-dot {
-  bottom: 46px;
-  width: 9px;
-  height: 9px;
-  margin-left: -4.5px;
+@media (prefers-reduced-motion: reduce) {
+  .piano-strip {
+    transition: none !important;
+  }
 }

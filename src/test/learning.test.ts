@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Rating } from 'ts-fsrs';
-import { INTRO_ORDER, ITEMS, ITEMS_BY_ID, LANDMARKS, hintFor, itemId, keyboardRange } from '../music/items';
+import { INTRO_ORDER, ITEMS, ITEMS_BY_ID, LANDMARKS, hintFor, itemId, keyboardOctaves, keyboardWindow } from '../music/items';
 import { expectedAnswer } from '../components/AnswerPad';
-import { describePosition, diatonicIndex, frequency, ledgerLines, middleCRelation, parsePitch, pitchName, staffPosition } from '../music/notes';
+import { describePosition, diatonicIndex, fromDiatonic, frequency, ledgerLines, middleCRelation, parsePitch, pitchName, staffPosition } from '../music/notes';
 import { gradeFor, introGrade, isDue, newItemState, recordAttempt, review, startOfDay, tierOf } from '../learning/progress';
 import { SessionRunner, planSession } from '../learning/session';
 import { createProfile, streak, addHistory, exportProfile, parseImportedProfile, type Profile } from '../storage/profiles';
@@ -52,17 +52,26 @@ describe('staff geometry', () => {
 });
 
 describe('piano mode', () => {
-  it('centres the keyboard on middle C, widening evenly when a note needs it', () => {
-    expect(keyboardRange().map(pitchName)).toEqual(['C3', 'C5']);
-    expect(keyboardRange([parsePitch('G4'), parsePitch('F3')]).map(pitchName)).toEqual(['C3', 'C5']);
-    expect(keyboardRange([parsePitch('E5')]).map(pitchName)).toEqual(['A2', 'E5']);
-    expect(keyboardRange([parsePitch('G2')]).map(pitchName)).toEqual(['G2', 'F5']);
-    const all = keyboardRange(ITEMS.map((i) => i.pitch));
-    expect(all.map(pitchName)).toEqual(['E2', 'A5']);
+  it('meets at middle C: treble window starts there, bass window ends there', () => {
+    const names = ([lo, hi]: [number, number]) => [lo, hi].map((d) => pitchName(fromDiatonic(d)));
+    expect(names(keyboardWindow('treble', 1))).toEqual(['C4', 'C5']);
+    expect(names(keyboardWindow('bass', 1))).toEqual(['C3', 'C4']);
+    expect(names(keyboardWindow('treble', 2))).toEqual(['C4', 'C6']);
+    expect(names(keyboardWindow('bass', 2))).toEqual(['C2', 'C4']);
+  });
+
+  it('uses one octave while every note fits, two once one does not', () => {
+    expect(keyboardOctaves(['G4', 'C5', 'F3', 'C3', 'C4'].map(parsePitch))).toBe(1);
+    expect(keyboardOctaves(['G4', 'D5'].map(parsePitch))).toBe(2);
+    expect(keyboardOctaves(['B2'].map(parsePitch))).toBe(2);
+    // Every note in the stage fits its clef's window at two octaves.
     for (const item of ITEMS) {
-      const [lo, hi] = all.map(diatonicIndex);
+      const [lo, hi] = keyboardWindow(item.clef, 2);
       expect(diatonicIndex(item.pitch)).toBeGreaterThanOrEqual(lo);
       expect(diatonicIndex(item.pitch)).toBeLessThanOrEqual(hi);
+      const [lo1, hi1] = keyboardWindow(item.clef, keyboardOctaves([item.pitch]));
+      expect(diatonicIndex(item.pitch)).toBeGreaterThanOrEqual(lo1);
+      expect(diatonicIndex(item.pitch)).toBeLessThanOrEqual(hi1);
     }
   });
 

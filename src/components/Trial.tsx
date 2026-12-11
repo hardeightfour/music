@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { playPitch } from '../audio/piano';
-import { type NoteItem, hintFor } from '../music/items';
-import { type Pitch, middleCRelation, pitchName } from '../music/notes';
+import { type KeyboardOctaves, type NoteItem, hintFor } from '../music/items';
+import { middleCRelation, pitchName } from '../music/notes';
 import type { Settings } from '../storage/profiles';
-import { type Answer, AnswerPad, type KeyState, expectedAnswer } from './AnswerPad';
+import { type Answer, AnswerPad, type KeyState, expectedAnswer, keyboardPanMs } from './AnswerPad';
 import { Staff } from './Staff';
 import { WIDE_SCREEN, useMediaQuery } from '../hooks/useMediaQuery';
 
 interface Props {
   item: NoteItem;
   settings: Settings;
-  /** Piano keyboard range, kept the same for a whole session. */
-  keyboard?: [Pitch, Pitch];
+  /** Piano keyboard size, kept the same for a whole session. */
+  octaves?: KeyboardOctaves;
   /** Called once the trial is over (after any correction). */
   onResult: (correct: boolean, rtMs: number) => void;
   /** Sprint mode keeps the correct-answer flash shorter. */
@@ -23,30 +23,32 @@ interface Props {
  * A wrong answer shows the right key and a landmark hint, and you tap the
  * right answer to continue: the correction is produced, not just read.
  */
-export function Trial({ item, settings, keyboard, onResult, fast }: Props) {
+export function Trial({ item, settings, octaves = 1, onResult, fast }: Props) {
   const [phase, setPhase] = useState<'answer' | 'correct' | 'wrong'>('answer');
   const [picked, setPicked] = useState<Answer>();
   const shownAt = useRef(0);
   const firstRt = useRef(0);
 
-  useEffect(() => {
-    // Start timing on the frame after the note is painted.
-    const raf = requestAnimationFrame(() => {
-      shownAt.current = performance.now();
-    });
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
   const piano = settings.answerMode === 'piano';
   // Full keyboard (octave counts) when there's room; one big octave otherwise.
   const wide = useMediaQuery(WIDE_SCREEN);
+  // If the keyboard has to slide to the other clef, the clock waits for it.
+  const [panMs] = useState(() => (piano && wide ? keyboardPanMs(item.clef, octaves) : 0));
+
+  useEffect(() => {
+    // Start timing on the frame after the note is painted (and the keyboard is in place).
+    const raf = requestAnimationFrame(() => {
+      shownAt.current = performance.now() + panMs;
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [panMs]);
   const exactKey = piano && wide;
   const answer = expectedAnswer(settings.answerMode, item.pitch, wide);
 
   const onAnswer = useCallback(
     (letter: Answer) => {
       if (phase === 'answer') {
-        const rt = performance.now() - (shownAt.current || performance.now());
+        const rt = Math.max(0, performance.now() - (shownAt.current || performance.now()));
         firstRt.current = rt;
         if (letter === answer) {
           setPhase('correct');
@@ -99,7 +101,8 @@ export function Trial({ item, settings, keyboard, onResult, fast }: Props) {
       )}
       <AnswerPad
         mode={settings.answerMode}
-        range={keyboard}
+        clef={item.clef}
+        octaves={octaves}
         onAnswer={onAnswer}
         keyStates={keyStates}
         disabled={phase === 'correct'}
