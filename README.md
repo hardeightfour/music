@@ -16,6 +16,12 @@ A little-and-often app for reading **treble and bass clef** fast, built on how m
 | **Fluency building** | A 60-second sprint at the end of each session, weighted towards your slowest notes. |
 | **Dual coding** | You hear each note as you name it. In piano mode you tap the exact key, in the right octave, on the real stretch of keyboard for that clef (treble C4–C6, bass C2–C4, meeting at middle C). Works best with the phone sideways. |
 
+### Seeing progress
+
+- **Heat map:** every note in both clefs, coloured from red (slow or shaky) through amber to green (fast and accurate), with your typical time in seconds. Each note scores 0–100 from accuracy × speed.
+- **Ranks:** ten levels from *Tuning Up* to *Maestro*, based on the average score across all notes (unstarted notes count as 0), so they reward both learning more notes and getting quicker.
+- **Badges:** 22 to collect, for streaks, sprint scores, flawless sessions, notes reaching Automatic, early-bird and night-owl practice and more. New ones are celebrated on the session summary.
+
 A daily session takes about 5 minutes: warm-up reviews → new notes (introduced next to their landmark, then revisited a few trials later) → mixed practice → sprint → summary.
 
 ## Profiles
@@ -28,6 +34,8 @@ Each person gets their own profile with separate progress, settings and streak. 
 - **Phase 2:** interval shapes (2nds to octaves, up and down) and reading short phrases by interval.
 - **Phase 3:** more ledger lines, the grand staff, key signatures and scale degrees, and playing on a real keyboard via the microphone.
 - **Phase 4:** sight-reading runs in any key, progress charts, optional sync.
+
+The version and build are shown under **Settings → About**, with a *Check for updates* button.
 
 ## Development
 

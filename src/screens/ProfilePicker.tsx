@@ -116,6 +116,7 @@ export function ProfilePicker({ profiles, onSelect, onCreate, onImport }: Props)
         }}
       />
       {error && <p className="error">{error}</p>}
+      <p className="muted small center-text app-version">v{__APP_VERSION__} · {__APP_COMMIT__}</p>
     </div>
   );
 }

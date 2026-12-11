@@ -3,6 +3,8 @@ import { Intro } from '../components/Intro';
 import { Staff } from '../components/Staff';
 import { Trial } from '../components/Trial';
 import { type Tier, TIERS, TIER_LABEL, isDue, startOfDay, tierOf } from '../learning/progress';
+import { BADGES_BY_ID, awardBadges } from '../learning/badges';
+import { overallScore, rankFor } from '../learning/proficiency';
 import { SessionRunner, SPRINT_MIN_ITEMS, introducedIds, planSession } from '../learning/session';
 import { ITEMS_BY_ID } from '../music/items';
 import { type Profile, type SessionRecord, addHistory, streak } from '../storage/profiles';
@@ -13,15 +15,17 @@ interface Props {
   /** Persist progress (history included); called after the practice part and again after the sprint. */
   onSave: (profile: Profile) => void;
   onExit: () => void;
+  /** Just the 60-second sprint, then the summary. */
+  sprintOnly?: boolean;
 }
 
 type Stage = 'learn' | 'sprint' | 'summary';
 
-export function Session({ profile: startProfile, onSave, onExit }: Props) {
+export function Session({ profile: startProfile, onSave, onExit, sprintOnly }: Props) {
   // Created once: later saves must not rebuild the session mid-way.
   const [runner] = useState(() => new SessionRunner(startProfile, planSession(startProfile, new Date()), new Date()));
   const [, rerender] = useState(0);
-  const [stage, setStage] = useState<Stage>(runner.steps.length ? 'learn' : 'sprint');
+  const [stage, setStage] = useState<Stage>(sprintOnly || !runner.steps.length ? 'sprint' : 'learn');
   const [learnRecord, setLearnRecord] = useState<SessionRecord>();
   const [sprintRecord, setSprintRecord] = useState<SessionRecord>();
   const [latest, setLatest] = useState<Profile>(startProfile);
@@ -33,7 +37,7 @@ export function Session({ profile: startProfile, onSave, onExit }: Props) {
     const now = new Date();
     const finished = runner.finish(now);
     const record = finished.record;
-    const profile = record.trials > 0 ? addHistory(finished.profile, record, now) : finished.profile;
+    const profile = record.trials > 0 ? awardBadges(addHistory(finished.profile, record, now), now).profile : finished.profile;
     if (record.trials > 0) onSave(profile);
     setLatest(profile);
     setLearnRecord(record);
@@ -51,9 +55,10 @@ export function Session({ profile: startProfile, onSave, onExit }: Props) {
     return (
       <Sprint
         profile={latest}
-        onQuit={() => setStage('summary')}
+        onQuit={() => (sprintOnly ? onExit() : setStage('summary'))}
         onFinish={({ profile: sprinted, record }: SprintResult) => {
-          const profile = record.trials > 0 ? addHistory(sprinted, record, new Date()) : sprinted;
+          const now = new Date();
+          const profile = record.trials > 0 ? awardBadges(addHistory(sprinted, record, now), now).profile : sprinted;
           if (record.trials > 0) onSave(profile);
           setLatest(profile);
           setSprintRecord(record);
@@ -129,10 +134,42 @@ function Summary({
   const mistakes = trials - correct;
   const acc = trials ? Math.floor((correct / trials) * 100) : undefined;
   const newBest = sprint?.sprintScore !== undefined && sprint.sprintScore > before.sprintBest;
+  const newBadges = Object.keys(after.badges ?? {})
+    .filter((id) => !before.badges?.[id] && BADGES_BY_ID[id])
+    .map((id) => BADGES_BY_ID[id]);
+  const rankBefore = rankFor(overallScore(before)).rank;
+  const rankAfter = rankFor(overallScore(after)).rank;
+  const rankedUp = rankAfter.level > rankBefore.level;
 
   return (
     <div className="screen summary">
       <h2>Nice work</h2>
+
+      {rankedUp && (
+        <section className="celebrate rank-up">
+          <div className="celebrate-icon">{rankAfter.icon}</div>
+          <div>
+            <div className="celebrate-title">Rank up!</div>
+            <div>
+              You're now <b>{rankAfter.name}</b> (level {rankAfter.level}).
+            </div>
+          </div>
+        </section>
+      )}
+
+      {newBadges.length > 0 && (
+        <section className="celebrate">
+          <div className="celebrate-title">{newBadges.length > 1 ? `${newBadges.length} new badges!` : 'New badge!'}</div>
+          <div className="new-badges">
+            {newBadges.map((b, i) => (
+              <div key={b.id} className="new-badge" style={{ animationDelay: `${i * 0.15}s` }}>
+                <div className="badge-icon">{b.icon}</div>
+                <div className="badge-name">{b.name}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       <div className="stats">
         {acc !== undefined && (
           <Stat label={mistakes ? `Accuracy · ${mistakes} slip${mistakes > 1 ? 's' : ''}` : 'Accuracy · no slips'} value={`${acc}%`} />

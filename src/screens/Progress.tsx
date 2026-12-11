@@ -1,6 +1,9 @@
 import { useState } from 'react';
+import { HeatMap, RankCard } from '../components/HeatMap';
 import { Staff } from '../components/Staff';
-import { TIERS, TIER_LABEL, accuracy, tierOf, typicalRt } from '../learning/progress';
+import { BADGES } from '../learning/badges';
+import { RANKS, heatHue, proficiency } from '../learning/proficiency';
+import { TIER_LABEL, accuracy, tierOf, typicalRt } from '../learning/progress';
 import { ITEMS, ITEMS_BY_ID, hintFor } from '../music/items';
 import type { Clef } from '../music/notes';
 import { type Profile, streak } from '../storage/profiles';
@@ -8,10 +11,13 @@ import { type Profile, streak } from '../storage/profiles';
 interface Props {
   profile: Profile;
   onBack: () => void;
+  onBadges: () => void;
 }
 
-/** Every note in range on its staff, coloured by mastery tier. Tap one for details. */
-export function Progress({ profile, onBack }: Props) {
+const heatColour = (score: number | undefined) => (score === undefined ? 'var(--tier-new)' : `hsl(${heatHue(score)} 65% 48%)`);
+
+/** Proficiency heat map, rank, and every note on its staff. Tap a note for details. */
+export function Progress({ profile, onBack, onBadges }: Props) {
   const [selected, setSelected] = useState<string>();
   const sessions = profile.history.filter((h) => h.kind === 'session').length;
 
@@ -21,23 +27,22 @@ export function Progress({ profile, onBack }: Props) {
       className="staff staff-map"
       noteSpacing={22}
       title={`${clef} clef note map`}
-      notes={ITEMS.filter((i) => i.clef === clef).map((i) => {
-        const tier = tierOf(profile.items[i.id]);
-        return {
-          position: i.position,
-          colour: `var(--tier-${tier})`,
-          label: i.pitch.letter,
-          labelColour: selected === i.id ? 'var(--accent)' : undefined,
-          onClick: () => setSelected(i.id),
-          ariaLabel: `${i.pitch.letter} ${clef}: ${TIER_LABEL[tier]}`,
-        };
-      })}
+      notes={ITEMS.filter((i) => i.clef === clef).map((i) => ({
+        position: i.position,
+        colour: heatColour(proficiency(profile.items[i.id])),
+        label: i.pitch.letter,
+        labelColour: selected === i.id ? 'var(--accent)' : undefined,
+        onClick: () => setSelected(i.id),
+        ariaLabel: `${i.pitch.letter}${i.pitch.octave} ${clef}`,
+      }))}
     />
   );
 
   const sel = selected ? ITEMS_BY_ID[selected] : undefined;
   const state = selected ? profile.items[selected] : undefined;
   const rt = state ? typicalRt(state) : undefined;
+  const score = proficiency(state);
+  const earned = Object.keys(profile.badges ?? {}).length;
 
   return (
     <div className="screen progress-screen">
@@ -45,17 +50,18 @@ export function Progress({ profile, onBack }: Props) {
         <button className="icon-btn" onClick={onBack} aria-label="Back">
           ←
         </button>
-        <h2>Note map</h2>
+        <h2>Proficiency</h2>
       </div>
-      <div className="tier-legend">
-        {TIERS.map((t) => (
-          <span key={t}>
-            <i className={`dot ${t}`} /> {TIER_LABEL[t]}
-          </span>
-        ))}
-      </div>
-      {staffFor('treble')}
-      {staffFor('bass')}
+
+      <section className="card">
+        <RankCard profile={profile} />
+      </section>
+
+      <section className="card">
+        <h3>Heat map</h3>
+        <p className="muted small">Each square is one note. The number is your typical time in seconds.</p>
+        <HeatMap profile={profile} selected={selected} onSelect={setSelected} />
+      </section>
 
       {sel ? (
         <section className="card detail">
@@ -67,8 +73,9 @@ export function Progress({ profile, onBack }: Props) {
           <p>{hintFor(sel)}</p>
           {state && (
             <p className="muted small">
-              Recent accuracy {Math.round(accuracy(state) * 100)}% · typical speed {rt ? `${(rt / 1000).toFixed(2)}s` : '–'} · next
-              review {new Date(state.card.due).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
+              Score {score ?? '–'}/100 · recent accuracy {Math.round(accuracy(state) * 100)}% · typical speed{' '}
+              {rt ? `${(rt / 1000).toFixed(2)}s` : '–'} · next review{' '}
+              {new Date(state.card.due).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
             </p>
           )}
         </section>
@@ -77,19 +84,36 @@ export function Progress({ profile, onBack }: Props) {
       )}
 
       <section className="card">
-        <h3>How tiers work</h3>
+        <h3>On the staff</h3>
+        {staffFor('treble')}
+        {staffFor('bass')}
+      </section>
+
+      <button className="card badges-link" onClick={onBadges}>
+        <span className="badges-link-icon">🏅</span>
+        <span>
+          <b>Badges</b>
+          <br />
+          <span className="muted small">
+            {earned} of {BADGES.length} collected
+          </span>
+        </span>
+        <span className="link">→</span>
+      </button>
+
+      <section className="card">
+        <h3>How scoring works</h3>
         <ul className="small">
           <li>
-            <b>Learning</b>: still shaky, or not yet recalled on two separate days.
+            Each note scores out of 100 from your <b>accuracy</b> and <b>speed</b>. Always right and typically under 0.8s scores 100.
+            Right but slow sits around 30. Guessing fast but often wrong scores low.
           </li>
           <li>
-            <b>Learned</b>: reliable, but you're still working it out.
+            Your <b>rank</b> comes from the average across all {ITEMS.length} notes (ones you haven't started count as 0), so it climbs
+            as you learn more notes and get quicker at them. There are {RANKS.length} ranks, up to {RANKS[RANKS.length - 1].name}.
           </li>
           <li>
-            <b>Fluent</b>: typically under 1.6 seconds.
-          </li>
-          <li>
-            <b>Automatic</b>: typically under 0.9 seconds, 90%+ accurate. This is the goal: no conscious working out.
+            <b>Automatic</b> (typically under 0.9s and 90%+ accurate) is the real goal: you read the note without working it out.
           </li>
         </ul>
         <p className="muted small">

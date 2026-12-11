@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { unlockAudio } from './audio/piano';
+import { Badges } from './screens/Badges';
 import { Home } from './screens/Home';
 import { Progress } from './screens/Progress';
 import { ProfilePicker } from './screens/ProfilePicker';
 import { Session } from './screens/Session';
 import { Settings } from './screens/Settings';
-import { Sprint } from './screens/Sprint';
-import { type Profile, addHistory, loadData, requestPersistentStorage, saveData } from './storage/profiles';
+import { type Profile, loadData, requestPersistentStorage, saveData } from './storage/profiles';
 
-type Screen = 'profiles' | 'home' | 'session' | 'sprint' | 'progress' | 'settings';
+type Screen = 'profiles' | 'home' | 'session' | 'sprint' | 'progress' | 'badges' | 'settings';
 
 export function App() {
   const [data, setData] = useState(loadData);
@@ -54,18 +54,11 @@ export function App() {
     case 'session':
       return <Session profile={snapshot ?? profile} onSave={updateProfile} onExit={() => setScreen('home')} />;
     case 'sprint':
-      return (
-        <Sprint
-          profile={snapshot ?? profile}
-          onQuit={() => setScreen('home')}
-          onFinish={({ profile: p, record }) => {
-            if (record.trials > 0) updateProfile(addHistory(p, record, new Date()));
-            setScreen('home');
-          }}
-        />
-      );
+      return <Session profile={snapshot ?? profile} sprintOnly onSave={updateProfile} onExit={() => setScreen('home')} />;
     case 'progress':
-      return <Progress profile={profile} onBack={() => setScreen('home')} />;
+      return <Progress profile={profile} onBack={() => setScreen('home')} onBadges={() => setScreen('badges')} />;
+    case 'badges':
+      return <Badges profile={profile} onBack={() => setScreen('home')} />;
     case 'settings':
       return (
         <Settings
@@ -91,6 +84,7 @@ export function App() {
             setScreen('sprint');
           }}
           onProgress={() => setScreen('progress')}
+          onBadges={() => setScreen('badges')}
           onSettings={() => setScreen('settings')}
           onSwitch={() => setScreen('profiles')}
         />

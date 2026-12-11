@@ -32,6 +32,8 @@ export interface Profile {
   sprintBest: number;
   /** Local dates (YYYY-MM-DD) on which a session or sprint was done. */
   practiceDays: string[];
+  /** Badge id → when it was earned (missing on older profiles). */
+  badges?: Record<string, string>;
 }
 
 interface AppData {

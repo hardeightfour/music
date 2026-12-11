@@ -10,6 +10,25 @@ interface Props {
 
 export function Settings({ profile, onChange, onDelete, onBack }: Props) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [updateStatus, setUpdateStatus] = useState<string>();
+
+  // The app updates itself in the background; this asks for the latest now.
+  // If there is a newer version, the page reloads into it automatically.
+  const checkForUpdate = async () => {
+    setUpdateStatus('Checking…');
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      if (!reg) {
+        setUpdateStatus('Updates are checked each time the app opens.');
+        return;
+      }
+      await reg.update();
+      setUpdateStatus(reg.installing || reg.waiting ? 'Update found, reloading…' : "You're on the latest version.");
+    } catch {
+      setUpdateStatus("Couldn't check right now (are you offline?).");
+    }
+  };
+  const built = new Date(__APP_BUILT__).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   const set = (patch: Partial<Profile['settings']>) => onChange({ ...profile, settings: { ...profile.settings, ...patch } });
 
   const download = () => {
@@ -87,6 +106,17 @@ export function Settings({ profile, onChange, onDelete, onBack }: Props) {
         <button className="btn secondary" onClick={download}>
           Export {profile.name}'s progress
         </button>
+      </section>
+
+      <section className="card version">
+        <h3>About</h3>
+        <p className="small">
+          Version <b>{__APP_VERSION__}</b> · build {__APP_COMMIT__} · {built}
+        </p>
+        <button className="btn secondary" onClick={checkForUpdate}>
+          Check for updates
+        </button>
+        {updateStatus && <p className="muted small">{updateStatus}</p>}
       </section>
 
       <section className="card danger">
